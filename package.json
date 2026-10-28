@@ -33,6 +33,10 @@
     "./selectors": {
       "types": "./dist/selectors.d.ts",
       "import": "./dist/selectors.js"
+    },
+    "./subagents": {
+      "types": "./dist/subagents-extension.d.ts",
+      "import": "./dist/subagents-extension.js"
     }
   },
   "files": [

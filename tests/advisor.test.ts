@@ -47,6 +47,14 @@ for (const [label, bad] of Object.entries({ crossNamespace: { ...draft(), models
   assert.throws(() => buildAdvisorPolicy(undefined, bad), error("INVALID_CONFIG"));
 });
 
+test("advisor replacement preserves root and namespace execution guidance", () => {
+  const first = buildAdvisorPolicy(undefined, draft()).policy;
+  const base = parsePolicy({ ...first.config, executionGuidance: { continueCurrent: "Root preference" }, namespaces: { pr: { ...first.config.namespaces!.pr, executionGuidance: { askForClarification: "Namespace preference" } } } });
+  const next = buildAdvisorPolicy(base, { ...draft(), replace: true }).policy;
+  assert.deepEqual(next.config.executionGuidance, base.config.executionGuidance);
+  assert.deepEqual(next.config.namespaces!.pr!.executionGuidance, base.config.namespaces!.pr!.executionGuidance);
+});
+
 test("advisor inventory is allowlisted, paginated, local and credential-free", async t => {
   const f = await fixture(t, { advisorFile: true });
   const initial = f.session.model;

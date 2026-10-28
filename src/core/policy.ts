@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { ABSTAIN, DEFAULT_AUTO_MODEL, EFFORTS, THINKING_LEVELS, RoutingError } from "./types.ts";
+import { ABSTAIN, DEFAULT_AUTO_MODEL, EFFORTS, EXECUTION_OUTCOMES, THINKING_LEVELS, RoutingError } from "./types.ts";
 import { capacityRequirement } from "./capacity.ts";
 import type { Effort, Policy, PolicyConfig, Selection, SelectorConfig, Target } from "./types.ts";
 
@@ -96,9 +96,19 @@ export function parseSelectorConfig(input: unknown): SelectorConfig {
   }
   return selector as unknown as SelectorConfig;
 }
+function executionGuidance(value: unknown, label: string): void {
+  const guidance = record(value, label);
+  keys(guidance, EXECUTION_OUTCOMES, label);
+  for (const [key, criterion] of Object.entries(guidance)) {
+    if (typeof criterion !== "string" || !criterion.trim() || criterion.length > 2048 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(criterion)) {
+      throw new RoutingError("INVALID_CONFIG", `${label}.${key} must be nonempty guidance up to 2048 characters without terminal controls`);
+    }
+  }
+}
 export function parsePolicy(input: unknown): Policy {
   const config = record(snapshot(input, 262_144), "config");
-  keys(config, ["version", "autoModel", "namespaces", "models", "questions", "selector", "routingContext", "nativeRouting", "direct"], "config");
+  keys(config, ["version", "autoModel", "namespaces", "models", "questions", "selector", "routingContext", "nativeRouting", "direct", "executionGuidance"], "config");
+  if (config.executionGuidance !== undefined) executionGuidance(config.executionGuidance, "executionGuidance");
   if (config.version !== 1) throw new RoutingError("INVALID_CONFIG", "Only policy version 1 is supported");
   const autoModel = config.autoModel === false ? undefined : config.autoModel === undefined ? DEFAULT_AUTO_MODEL : config.autoModel;
   if (autoModel !== undefined) validateAutoModel(autoModel);
@@ -176,7 +186,8 @@ export function parsePolicy(input: unknown): Policy {
       if (!Object.keys(models).some(role => role.startsWith(`${namespace}/`))) throw new RoutingError("INVALID_CONFIG", `Namespace has no configured roles: ${namespace}`);
       if (identity === autoModel) throw new RoutingError("INVALID_CONFIG", `Global and scoped automatic entries collide: ${identity}`);
       const options = record(value, `namespaces.${namespace}`);
-      keys(options, ["selector"], `namespaces.${namespace}`);
+      keys(options, ["selector", "executionGuidance"], `namespaces.${namespace}`);
+      if (options.executionGuidance !== undefined) executionGuidance(options.executionGuidance, `namespaces.${namespace}.executionGuidance`);
       const selected = options.selector === undefined ? selector : parseSelectorConfig(options.selector);
       automatic[identity] = { namespace, ...(selected ? { selector: selected } : {}) };
     }

@@ -77,12 +77,17 @@ export interface NativeRoutingConfig {
   readonly affinity?: "turn" | "session";
   readonly capacity?: NativeCapacityConfig;
 }
+export const EXECUTION_OUTCOMES = ["continueCurrent", "routeMainSession", "delegateThroughPolicy", "askForClarification"] as const;
+/** Advisory criteria only: never permissions, model pins, or executable actions. */
+export type ExecutionGuidance = Readonly<Partial<Record<(typeof EXECUTION_OUTCOMES)[number], string>>>;
 export interface PolicyConfig {
   readonly version: 1;
   /** Global automatic entry. Defaults to virt/auto; false disables it. */
   readonly autoModel?: string | false;
   /** Opt-in namespace/auto entries; an omitted selector inherits the root selector. */
-  readonly namespaces?: Readonly<Record<string, { readonly selector?: SelectorConfig }>>;
+  readonly namespaces?: Readonly<Record<string, { readonly selector?: SelectorConfig; readonly executionGuidance?: ExecutionGuidance }>>;
+  /** Optional root execution preferences, consumed only by the enabled subagent integration. */
+  readonly executionGuidance?: ExecutionGuidance;
   readonly models: Readonly<Record<string, Role>>;
   readonly questions: { readonly route: ChoiceQuestion };
   readonly selector?: SelectorConfig;

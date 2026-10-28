@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Routed-child controls and execution guidance
+
+- Start the optional integration hidden/off; add session-local `/routing-subagents on [namespace]`, `off`, and `status`. Disabling rejects stale calls and cancels undispatched work without stopping existing children or altering ordinary delegation.
+- Add advisory parent guidance for Continue with current model, Route main session, Delegate through policy and Ask for clarification (`continueCurrent`, `routeMainSession`, `delegateThroughPolicy`, `askForClarification`), merging built-in/root/namespace criteria. No new selector call, automatic action, parent model switch or change to native routing. Preserve guidance through advisor namespace replacements.
+
+### Opt-in subagent integration
+
+- Add separately loaded `routing_subagent` and the `pi-routing-policies/subagents` export for explicit policy-aware delegation through pi-subagents public async RPC v1. Default/native routing remains unchanged.
+- Revalidate current policy and inventory before dispatch, transfer requested model/thinking and soft role guidance, and correlate routing decisions with launcher runs.
+- Fail closed before dispatch; report uncertain dispatched outcomes with a status lookup alias, without retrying or claiming cancellation stopped a child. Add isolated SDK/fake-RPC regression tests. See [subagent integration](docs/SUBAGENTS.md) for activation, permission-hook boundaries and live verification limits.
+
 ### Package identity
 
 - Rename the package and GitHub repository from `pi-virtual-models` to `pi-routing-policies` to distinguish the declarative policy engine from Pi's native virtual-model mechanism.

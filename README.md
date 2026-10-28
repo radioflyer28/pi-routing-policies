@@ -319,7 +319,9 @@ A passing estimate is **not a final-payload or output-token guarantee**. Pi can 
 
 ## Coordinating LLM tool
 
-`virtual_models` never changes the parent selection or launches work:
+`virtual_models` never changes the parent selection or launches work. For explicit, authorized delegation, a separately loaded [`routing_subagent` integration](docs/SUBAGENTS.md) selects/revalidates an assignment and requests one async pi-subagents child; normal session routing is unchanged. After loading the optional extension, use `/routing-subagents on [namespace]` to enable it (default off), `off` to disable it, or `status` to inspect it. While enabled, the parent receives advisory continue-with-current-model / route-main-session / delegate-through-policy / ask-for-clarification criteria with root and namespace overrides.
+
+The selection-only tool supports:
 
 | Action | Result |
 | --- | --- |
@@ -410,7 +412,7 @@ npm run verify
 
 This runs typechecking, fake-provider core/SDK/CLI tests, declaration/JavaScript builds, and package/example/documentation checks, including offline replay of the synthetic corpus through the built evaluator. It does not use live credentials or establish live routing quality. If npm's release-age policy blocks pinned development dependencies, wait or obtain approval for a command-scoped exception; do not disable the global policy.
 
-Out of scope: automatic project layering, fixed-role automatic effort, budget optimization, cross-provider retry fallbacks, tool-permission management, orchestration and verified virtual child launches. Until child startup and physical-target restrictions are independently tested, resolve physical assignments in the parent. No pi-gsd integration is activated by this package.
+Out of scope: automatic project layering, fixed-role automatic effort, budget optimization, cross-provider retry fallbacks, tool-permission management, general workflow orchestration and verified virtual child launches. The optional [subagent bridge](docs/SUBAGENTS.md) only hands one physical assignment to the existing launcher. Until child startup and physical-target restrictions are independently tested, resolve physical assignments in the parent. No pi-gsd integration is activated by this package.
 
 The source is licensed under [Apache 2.0](LICENSE); adapted advisor skill material retains its [upstream MIT notice](skills/routing-policy-advisor/LICENSE). The project is hosted at [radioflyer28/pi-routing-policies](https://github.com/radioflyer28/pi-routing-policies). The manifest remains `private: true` to prevent accidental npm publication; npm publication and name availability remain separate decisions.
 

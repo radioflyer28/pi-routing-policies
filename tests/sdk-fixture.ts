@@ -12,7 +12,7 @@ import { config } from "./fixtures.ts";
 import type { ClassifierRequest, PolicyConfig } from "../src/core/index.ts";
 
 export const zeroCost = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
-export async function fixture(t: TestContext, options: { selection?: string; policy?: PolicyConfig; toolTurn?: boolean; manager?: Manager; advisorFile?: boolean; configure?: (pi: ExtensionAPI) => void } = {}) {
+export async function fixture(t: TestContext, options: { selection?: string; policy?: PolicyConfig; toolTurn?: boolean; manager?: Manager; advisorFile?: boolean; extraTools?: string[]; configure?: (pi: ExtensionAPI) => void } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "pi-routing-policies-test-"));
   t.after(async () => { await rm(dir, { recursive: true, force: true }); });
   const advisorPath = join(dir, "virtual-models.json");
@@ -87,7 +87,7 @@ export async function fixture(t: TestContext, options: { selection?: string; pol
   if (services.diagnostics.some(d => d.type === "error")) throw new Error(JSON.stringify(services.diagnostics));
   const loader = services.resourceLoader;
   const manager = options.manager ?? SessionManager.inMemory(dir);
-  const { session, extensionsResult } = await createAgentSessionFromServices({ services, sessionManager: manager, tools: options.toolTurn ? ["virtual_models", "virtual_models_advisor", "fixture_continue"] : ["virtual_models", "virtual_models_advisor"] });
+  const { session, extensionsResult } = await createAgentSessionFromServices({ services, sessionManager: manager, tools: [...(options.toolTurn ? ["virtual_models", "virtual_models_advisor", "fixture_continue"] : ["virtual_models", "virtual_models_advisor"]), ...(options.extraTools ?? [])] });
   t.after(() => session.dispose());
   if (extensionsResult.errors.length) throw new Error(JSON.stringify(extensionsResult.errors));
   await session.bindExtensions({ mode: "print" });
